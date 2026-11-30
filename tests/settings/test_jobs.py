@@ -110,3 +110,21 @@ def test_remove_bad_files_min_days_low_availability_read_from_job_config():
     jobs = _jobs({"remove_bad_files": {"min_days_low_availability": 3}})
 
     assert jobs.remove_bad_files.min_days_low_availability == 3
+
+
+@pytest.mark.parametrize(
+    ("configured", "expected", "logs_error"),
+    [
+        ("5", 5, False),  # Quoted numbers are converted
+        ("abc", 3, True),  # Non-numeric values fall back to the default
+        ("1.5", 3, True),  # So do non-integer strings
+    ],
+)
+def test_remove_bad_files_min_days_low_availability_type_validation(
+    configured, expected, logs_error
+):
+    with patch("src.settings._validate_data_types.logger") as logger:
+        jobs = _jobs({"remove_bad_files": {"min_days_low_availability": configured}})
+
+    assert jobs.remove_bad_files.min_days_low_availability == expected
+    assert logger.error.called is logs_error

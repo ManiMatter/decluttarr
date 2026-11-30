@@ -105,7 +105,7 @@ class Jobs:
     def _set_job_defaults(self):
         self.remove_bad_files = JobParams(
             keep_archives=self.job_defaults.keep_archives,
-            min_days_low_availability=3,
+            min_days_low_availability=JobParams.min_days_low_availability,
         )
         self.remove_done_seeding = JobParams(target_tags=self.job_defaults.target_tags)
         self.remove_failed_downloads = JobParams()

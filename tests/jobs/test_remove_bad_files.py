@@ -15,6 +15,7 @@ def fixture_removal_job():
     removal_job.arr = arr
     removal_job.job = MagicMock()
     removal_job.job.keep_archives = False
+    removal_job.job.min_days_low_availability = 3
     return removal_job
 
 
@@ -391,6 +392,7 @@ def _low_availability_file():
     ("min_days", "age_days", "expected"),
     [
         (0, 0, False),  # Disabled: never too new
+        (-1, 0, False),  # Negative behaves like 0
         (3, 1, True),  # Younger than the minimum
         (3, 5, False),  # Older than the minimum
     ],

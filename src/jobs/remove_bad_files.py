@@ -177,11 +177,12 @@ class RemoveBadFiles(RemovalJob):
         Check if the torrent was added less than min_days_low_availability ago.
 
         Availability of a fresh torrent is often still ramping up as peers connect,
-        so its files should not be dropped for low availability yet.
+        so its files should not be dropped for low availability yet. A value of 0
+        (or below) turns the grace period off.
         """
-        min_days = getattr(self.job, "min_days_low_availability", 3)
+        min_days = self.job.min_days_low_availability
         added_on = qbit_item.get("added_on")
-        if not min_days or not added_on:
+        if min_days <= 0 or not added_on:
             return False
         return time.time() - added_on < min_days * SECONDS_PER_DAY
 
