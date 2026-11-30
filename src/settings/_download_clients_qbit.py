@@ -488,8 +488,12 @@ class QbitClient:
             **self._auth_kwargs(),
         )
 
-    async def fetch_download_progress(self, download_id):
-        items = await self.get_qbit_items(download_id)
+    async def fetch_download_progress(self, download_id, torrents=None):
+        # Pass a /torrents/info list fetched earlier to avoid one request per download
+        if torrents is None:
+            torrents = await self.get_qbit_items()
+        download_id = download_id.lower()
+        items = [item for item in torrents if item["hash"].lower() == download_id]
         return items[0]["completed"]
 
     async def get_qbit_items(self, hashes: list[str] | str | None = None) -> list[dict]:
