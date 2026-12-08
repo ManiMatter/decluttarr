@@ -75,6 +75,17 @@ qbit_yaml = textwrap.dedent(
 """
 ).strip()
 
+# Sabnzbd Instances
+sabnzbd_yaml = textwrap.dedent(
+    """
+    - base_url: "http://sabnzbd:8080"
+      api_key: "sabnzbd_api_key"
+"""
+).strip()
+
+# Job: No settings (flag enabled via env)
+detect_deletions_yaml = "True"
+
 
 @pytest.fixture(name="env_vars")
 def fixture_env_vars():
@@ -90,6 +101,8 @@ def fixture_env_vars():
         "RADARR": radarr_yaml,
         "SONARR": sonarr_yaml,
         "QBITTORRENT": qbit_yaml,
+        "SABNZBD": sabnzbd_yaml,
+        "DETECT_DELETIONS": detect_deletions_yaml,
     }
     with patch.dict(os.environ, env, clear=True):
         yield env
@@ -103,6 +116,8 @@ remove_stalled_expected = yaml.safe_load(remove_stalled_yaml)
 radarr_expected = yaml.safe_load(radarr_yaml)
 sonarr_expected = yaml.safe_load(sonarr_yaml)
 qbit_expected = yaml.safe_load(qbit_yaml)
+sabnzbd_expected = yaml.safe_load(sabnzbd_yaml)
+detect_deletions_expected = yaml.safe_load(detect_deletions_yaml)
 
 
 @pytest.mark.parametrize(
@@ -120,9 +135,11 @@ qbit_expected = yaml.safe_load(qbit_yaml)
         ("jobs", "remove_bad_files", remove_bad_files_expected),
         ("jobs", "remove_slow", remove_slow_expected),
         ("jobs", "remove_stalled", remove_stalled_expected),
+        ("jobs", "detect_deletions", detect_deletions_expected),
         ("instances", "radarr", radarr_expected),
         ("instances", "sonarr", sonarr_expected),
         ("download_clients", "qbittorrent", qbit_expected),
+        ("download_clients", "sabnzbd", sabnzbd_expected),
     ],
 )
 def test_env_loading_parametrized(
