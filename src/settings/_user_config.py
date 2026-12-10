@@ -43,7 +43,7 @@ CONFIG_MAPPING = {
         "DETECT_DELETIONS",
     ],
     "instances": ["SONARR", "SPORTARR", "RADARR", "READARR", "LIDARR", "WHISPARR"],
-    "download_clients": ["QBITTORRENT"],
+    "download_clients": ["QBITTORRENT", "SABNZBD"],
 }
 
 

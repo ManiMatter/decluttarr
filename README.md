@@ -29,7 +29,7 @@ Looking to **upgrade from V1 to V2**? Look [here](#upgrading-from-v1-to-v2)
     - [TIMER](#timer)
     - [REQUEST_TIMEOUT](#request_timeout)
     - [SSL_VERIFICATION](#ssl_verification)
-    - [IGNORE_DOWNLOAD_CLIENTS](#ignore_download_clients)
+    - [IGNORED_DOWNLOAD_CLIENTS](#ignored_download_clients)
     - [PRIVATE_TRACKER_HANDLING / PUBLIC_TRACKER_HANDLING](#private_tracker_handling--public_tracker_handling)
     - [OBSOLETE_TAG](#obsolete_tag)
     - [PROTECTED_TAG](#protected_tag)
@@ -442,7 +442,7 @@ Configures the general behavior of the application (across all features)
 -   Permissible Values: True, False
 -   Is Mandatory: No (Defaults to True)
 
-#### IGNORE_DOWNLOAD_CLIENTS
+#### IGNORED_DOWNLOAD_CLIENTS
 
 -   Allows you to configure download client names that will be skipped by decluttarr
     Note: The names provided here have to 100% match with how you have named your download clients in your *arr application(s)
