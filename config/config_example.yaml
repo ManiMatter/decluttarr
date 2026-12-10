@@ -20,6 +20,7 @@ job_defaults:
 jobs:
   remove_bad_files:
     # keep_archives: true
+    # min_days_low_availability: 3
   remove_done_seeding:
     # target_tags:
     #   - "Obsolete"
@@ -53,6 +54,8 @@ jobs:
     # min_days_between_searches: 7
     # max_concurrent_searches: 3
     # skip_unreleased: true
+  detect_deletions:
+    # remove_download: true
 
 instances:
   sonarr:

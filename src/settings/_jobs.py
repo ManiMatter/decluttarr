@@ -8,6 +8,7 @@ class JobParams:
 
     enabled: bool = False
     keep_archives = False
+    min_days_low_availability: int = 3
     message_patterns: list
     max_strikes: int
     min_days_stalled: int = 0
@@ -17,11 +18,13 @@ class JobParams:
     target_tags: list
     detect_via_missing_size: bool = False
     skip_unreleased: bool = True
+    remove_download: bool = False
 
     def __init__(
         self,
         enabled=None,
         keep_archives=None,
+        min_days_low_availability=None,
         message_patterns=None,
         max_strikes=None,
         min_days_stalled=None,
@@ -31,9 +34,11 @@ class JobParams:
         target_tags=None,
         detect_via_missing_size=None,
         skip_unreleased=None,
+        remove_download=None,
     ):
         self.enabled = enabled
         self.keep_archives = keep_archives
+        self.min_days_low_availability = min_days_low_availability
         self.message_patterns = message_patterns
         self.max_strikes = max_strikes
         self.min_days_stalled = min_days_stalled
@@ -43,6 +48,7 @@ class JobParams:
         self.target_tags = target_tags
         self.detect_via_missing_size = detect_via_missing_size
         self.skip_unreleased = skip_unreleased
+        self.remove_download = remove_download
 
         # Remove attributes that are None to keep the object clean
         self._remove_none_attributes()
@@ -100,7 +106,10 @@ class Jobs:
         del self.job_defaults
 
     def _set_job_defaults(self):
-        self.remove_bad_files = JobParams(keep_archives=self.job_defaults.keep_archives)
+        self.remove_bad_files = JobParams(
+            keep_archives=self.job_defaults.keep_archives,
+            min_days_low_availability=JobParams.min_days_low_availability,
+        )
         self.remove_done_seeding = JobParams(target_tags=self.job_defaults.target_tags)
         self.remove_failed_downloads = JobParams()
         self.remove_failed_imports = JobParams(
@@ -131,7 +140,7 @@ class Jobs:
             min_days_between_searches=self.job_defaults.min_days_between_searches,
             skip_unreleased=self.job_defaults.skip_unreleased,
         )
-        self.detect_deletions = JobParams()
+        self.detect_deletions = JobParams(remove_download=False)
 
     def _set_job_configs(self, config):
         # Populate jobs from YAML config
