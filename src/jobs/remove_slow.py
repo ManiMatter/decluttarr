@@ -116,24 +116,25 @@ class RemoveSlow(RemovalJob):
 
     async def _get_download_progress(self, item, download_id):
         # Grabs the progress from qbit or SABnzbd if possible, else calculates it based on progress (imprecise)
-        if item["download_client_type"] == "qbittorrent":
-            try:
-                progress = await item["download_client"].fetch_download_progress(
-                    download_id
+        download_client = item["download_client"]
+        torrents_by_client = getattr(self, "_torrents_by_client", {})
+        try:
+            if item["download_client_type"] == "qbittorrent":
+                if download_client not in torrents_by_client:
+                    torrents_by_client[download_client] = (
+                        await download_client.get_qbit_items()
+                    )
+                progress = await download_client.fetch_download_progress(
+                    download_id, torrents_by_client[download_client]
                 )
-                if progress is not None:
-                    return progress
-            except Exception:  # noqa: BLE001
-                pass  # fall back below
-        elif item["download_client_type"] == "sabnzbd":
-            try:
-                progress = await item["download_client"].fetch_download_progress(
-                    download_id
-                )
-                if progress is not None:
-                    return progress
-            except Exception:  # noqa: BLE001
-                pass  # fall back below
+            elif item["download_client_type"] == "sabnzbd":
+                progress = await download_client.fetch_download_progress(download_id)
+            else:
+                progress = None
+            if progress is not None:
+                return progress
+        except Exception:  # noqa: BLE001
+            pass  # fall back below
         return item["size"] - item["sizeleft"]
 
     def _compute_increment_and_speed(self, download_id, current_progress):
@@ -164,6 +165,7 @@ class RemoveSlow(RemovalJob):
 
     async def add_download_client_to_queue_items(self):
         # Adds the download client to the queue item
+        self._torrents_by_client = {}  # /torrents/info per qbit client, fetched once per pass
         for item in self.queue:
             download_client_name = item["downloadClient"]
             download_client, download_client_type = (
