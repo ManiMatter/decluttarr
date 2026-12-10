@@ -271,6 +271,7 @@ services:
       #   min_days_between_searches: 7
       #   max_concurrent_searches: 3
       # DETECT_DELETIONS:
+      #   remove_download: True
 
       # --- Instances ---
       SONARR: >
@@ -538,12 +539,14 @@ This is the interesting section. It defines which job you want decluttarr to run
 -   If all files of a torrent are marked as 'not download' then the torrent will be removed and blacklisted
 -   Note that this is only supported when qBittorrent is configured in decluttarr, and it will turn on the setting 'Keep unselected files in ".unwanted" folder' in qBittorrent 
 -   Type: Boolean or Dict
--   Permissible Values: True, False or keep_archives (bool)
+-   Permissible Values: True, False, keep_archives (bool) or min_days_low_availability (int)
 -   Is Mandatory: No (Defaults to False)
 -   Note: 
       - If you turn keep_archives on (default: false), packaged files (rar, zip, 7zip, etc.) are not removed
       - This may be helpful if you use a tool such as [unpackerr](https://github.com/Unpackerr/unpackerr) that can handle it
       - However, you may also find that these packages may contain bad/malicious files (which will not removed by decluttarr)
+      - With min_days_low_availability (default: 3) files of a torrent are not stopped for low availability until the torrent was added at least that many days ago. This avoids removing fresh torrents whose availability is still building up. Set it to 0 to check availability right away. Bad extensions and bad keywords are still checked right away
+      - The age is taken from the time the torrent was added to qBittorrent, so if a torrent is removed and added again, the grace period starts over
 
 #### REMOVE_DONE_SEEDING
 
@@ -700,9 +703,14 @@ This is the interesting section. It defines which job you want decluttarr to run
     This job monitors the media folders you have set up in sonarr/radarr (lidarr, readarr, and whisparr are not supported at this point).
     If a file gets deleted in there, it tries to find out which movie/TV show it belongs to and refreshes it.
     Thereby, deleted items get "unmonitored" and therefore not re-downloaded.
--   Type: Boolean
--   Permissible Values: 
-    - True, False 
+    Optionally (`remove_download`), it also removes the related torrent from qBittorrent (including its files) before refreshing.
+    The torrent is found via the arr's import history, and is only removed if none of the media imported from it (e.g. the other episodes of a season pack) still exists on disk.
+    Torrents with the protected tag are never removed, and private/public tracker torrents follow `PRIVATE_TRACKER_HANDLING` / `PUBLIC_TRACKER_HANDLING`: "skip" and "remove_from_queue" keep the torrent, "obsolete_tag" tags it instead of removing it, and "remove" deletes it.
+    Note that this deletes the torrent's data, so cross-seeded torrents sharing those files lose them too. It also triggers when radarr/sonarr replaces a file on a quality upgrade, not only on manual deletions.
+-   Type: Boolean or Dict
+-   Permissible Values:
+    - If Bool: True, False
+    - If Dict: remove_download (Boolean, defaults to False)
 -   Is Mandatory: No (Defaults to False)
 -   Note:
       - Decluttarr must have access to the paths that you have set up in your radarr/sonarr instances
