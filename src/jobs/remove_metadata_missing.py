@@ -7,7 +7,10 @@ class RemoveMetadataMissing(RemovalJob):
 
     async def _find_affected_items(self):
         # qBittorrent surfaces a dedicated *arr error message while fetching metadata.
-        conditions = [("queued", "qBittorrent is downloading metadata")]
+        conditions = [
+            ("queued", "qBittorrent is downloading metadata"),
+            ("warning", "qBittorrent cannot resolve magnet link with DHT disabled"),
+        ]
         affected_items = self.queue_manager.filter_queue(self.queue, conditions)
 
         # Other clients (e.g. Transmission, Deluge) do not surface such a message, so a
