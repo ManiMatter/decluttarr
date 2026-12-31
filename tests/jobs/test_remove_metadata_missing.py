@@ -426,3 +426,23 @@ async def test_missing_size_opt_in_remains_limited_to_normal_queue():
         queue_id=normal_size_zero["id"], blocklist=True, remove_from_client=True
     )
     assert removal_job.arr.tracker.deleted == [normal_size_zero["downloadId"]]
+
+
+@pytest.mark.asyncio
+async def test_find_affected_items_includes_dht_disabled_magnets():
+    removal_job = _metadata_missing_job()
+    dht_item = _metadata_queue_item(
+        download_id="dht-off",
+        status="warning",
+        errorMessage="qBittorrent cannot resolve magnet link with DHT disabled",
+    )
+    other_warning = _metadata_queue_item(
+        download_id="other",
+        status="warning",
+        errorMessage="The download is stalled with no connections",
+    )
+    removal_job.queue = [dht_item, other_warning]
+
+    affected_items = await removal_job._find_affected_items()
+
+    assert [item["downloadId"] for item in affected_items] == ["dht-off"]
